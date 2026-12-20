@@ -1,0 +1,75 @@
+# NEON ESCAPE - production stack (app + MySQL 8.4, optional Caddy HTTPS).
+#   cp .env.production.example .env   # fill in real secrets first!
+#   docker compose -f docker-compose.prod.yml up -d --build
+# With a domain + automatic HTTPS (set DOMAIN in .env, DNS A record first):
+#   docker compose -f docker-compose.prod.yml --profile https up -d --build
+# See DEPLOYMENT.md.
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: --max-allowed-packet=67108864
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-neon_escape}
+      MYSQL_USER: ${DB_USERNAME:?set DB_USERNAME in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - neon-escape-mysql-data:/var/lib/mysql
+    healthcheck:
+      # MySQL 8.4 mysqladmin ping needs credentials; use the root password
+      # from the container environment ($$ escapes compose interpolation).
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 20s
+    # No host port published: MySQL is reachable only on the compose network.
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-neon_escape}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ${DB_USERNAME:?set DB_USERNAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-10080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://game.example.com}
+      PORT: 8080
+    # Bound to localhost only: public traffic should arrive via the HTTPS
+    # reverse proxy (Caddy profile below, or your own nginx/Caddy on host).
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; grep -q '\"status\":\"UP\"' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    profiles: ["https"]
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env for the https profile}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  neon-escape-mysql-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,30 @@
+# ---- Secrets / local environment (never commit) ----
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# ---- Java / Maven build output ----
+backend/target/
+*.class
+*.jar
+*.war
+
+# ---- IDEs ----
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# ---- OS noise ----
+.DS_Store
+Thumbs.db
+
+# ---- Logs / temp ----
+*.log
+tmp/
+
+# ---- Node (not used by this project, kept for safety) ----
+node_modules/

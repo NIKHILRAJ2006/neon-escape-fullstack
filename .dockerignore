@@ -1,0 +1,13 @@
+# Keep the build context small and secret-free.
+.git
+.github
+.env
+.env.*
+!.env.example
+!.env.production.example
+backend/target
+docs/screenshots
+*.zip
+*.log
+.idea
+.vscode

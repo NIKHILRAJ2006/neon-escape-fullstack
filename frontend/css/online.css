@@ -1,0 +1,205 @@
+/* ============================================================
+   NEON ESCAPE - online features (accounts, profile, leaderboard)
+   Uses the same CSS variables / neon palette as the game itself
+   (defined in index.html) so the new screens match exactly.
+   ============================================================ */
+
+/* Status line under the menu buttons / runner profile */
+.online-status {
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.online-status b { color: var(--cyan); text-shadow: 0 0 10px rgba(0,240,255,.7); }
+.online-status .off { color: #ff8fab; }
+
+/* Full-screen overlay hosting the auth / profile / leaderboard panels.
+   Sits above the game screens (z-index) but below nothing it needs. */
+.online-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(2, 4, 18, .72);
+  backdrop-filter: blur(6px);
+}
+.online-overlay.on { display: flex; }
+
+.online-panel {
+  width: min(520px, 100%);
+  max-height: min(88dvh, 760px);
+  overflow-y: auto;
+  background: linear-gradient(160deg, rgba(13,20,52,.96), rgba(6,8,28,.94));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px 26px 22px;
+  box-shadow: 0 0 34px rgba(0,240,255,.16), 0 0 90px rgba(181,55,242,.14),
+              inset 0 0 24px rgba(47,123,255,.08);
+  animation: online-in .22s ease-out;
+}
+.online-panel.wide { width: min(620px, 100%); }
+@keyframes online-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+.online-panel h2 {
+  margin: 0 0 4px;
+  font-family: Orbitron, 'Arial Black', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: .08em;
+  color: #fff;
+  text-shadow: 0 0 14px rgba(0,240,255,.75);
+}
+.online-panel .sub { margin: 0 0 18px; color: var(--muted); font-size: 16px; font-weight: 600; }
+
+/* Login / register tabs */
+.online-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+.online-tabs button {
+  flex: 1;
+  padding: 10px 0;
+  background: rgba(47,123,255,.08);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-family: Orbitron, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .14em;
+  transition: all .15s;
+}
+.online-tabs button.on {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(47,123,255,.35), rgba(181,55,242,.35));
+  box-shadow: 0 0 16px rgba(0,240,255,.25);
+}
+
+/* Form fields */
+.online-field { margin-bottom: 14px; text-align: left; }
+.online-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--cyan);
+}
+.online-field input {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(3,6,24,.85);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+}
+.online-field input:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(0,240,255,.35);
+}
+.online-field .hint { margin-top: 5px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+
+.online-error {
+  display: none;
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255,45,95,.55);
+  border-radius: 10px;
+  background: rgba(255,45,95,.12);
+  color: #ffb3c6;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.online-error.on { display: block; }
+
+.online-actions { display: grid; gap: 11px; margin-top: 18px; }
+.online-actions .btn { justify-content: center; text-align: center; }
+.online-actions .btn[disabled] { opacity: .55; cursor: wait; }
+
+/* Leaderboard table */
+.online-table { width: 100%; border-collapse: collapse; font-size: 16.5px; font-weight: 600; }
+.online-table th {
+  padding: 9px 10px;
+  text-align: left;
+  font-family: Orbitron, system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: .16em;
+  color: var(--cyan);
+  border-bottom: 1px solid var(--line);
+}
+.online-table td { padding: 9px 10px; border-bottom: 1px solid rgba(0,240,255,.12); color: #d9ecff; }
+.online-table td.num, .online-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.online-table tr.me td { background: rgba(0,240,255,.10); color: #fff; }
+.online-table tr:first-child td.rank { color: #ffe95e; text-shadow: 0 0 10px rgba(255,233,94,.8); }
+.online-empty { padding: 22px 6px; text-align: center; color: var(--muted); font-weight: 600; font-size: 16px; }
+
+.online-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.online-pager .btn { min-width: 110px; justify-content: center; }
+.online-pager .btn[disabled] { opacity: .4; cursor: default; }
+
+/* Profile score history */
+.online-history { display: grid; gap: 7px; margin: 6px 0 4px; }
+.online-history div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 12px;
+  border: 1px solid rgba(0,240,255,.14);
+  border-radius: 9px;
+  background: rgba(47,123,255,.06);
+  font-weight: 600;
+  color: #cfe4ff;
+}
+.online-history b { color: var(--cyan); font-variant-numeric: tabular-nums; }
+
+/* Small toast for online score submission results.
+   Positioned above the touch controls, below the overlay. */
+.online-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 16px);
+  z-index: 55;
+  max-width: min(92vw, 520px);
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(10,16,44,.95), rgba(6,8,28,.92));
+  box-shadow: 0 0 24px rgba(0,240,255,.2);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s;
+}
+.online-toast.on { opacity: 1; transform: translate(-50%, 0); }
+.online-toast.warn { border-color: rgba(255,45,95,.6); box-shadow: 0 0 24px rgba(255,45,95,.25); }
+
+@media (max-width: 560px) {
+  .online-panel { padding: 20px 18px 18px; }
+  .online-panel h2 { font-size: 20px; }
+  .online-table { font-size: 15px; }
+  .online-table th, .online-table td { padding: 8px 6px; }
+  .online-toast { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); font-size: 14.5px; }
+}

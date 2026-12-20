@@ -1,0 +1,37 @@
+# Local MySQL for NEON ESCAPE development.
+#
+#   docker compose up -d        # start MySQL on localhost:3306
+#   docker compose down         # stop it (data kept in the volume)
+#   docker compose down -v      # stop it and delete the data
+#
+# The default credentials below match the backend's local-development
+# defaults in application.yml. Override them via a .env file (see
+# .env.example) - and always use real secrets outside local development.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: neon-escape-mysql
+    restart: unless-stopped
+    # Explicit packet limit (MySQL 8.4's own default is already 64 MB).
+    # NOTE: a "Packet for query is too large (7,566,701 > 65,535)" error
+    # seen during development was NOT caused by this setting - the server
+    # value was 16-64 MB; the JDBC driver was receiving non-MySQL bytes
+    # instead of the server handshake (see README "Known limitations").
+    command: --max-allowed-packet=67108864
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-neon_escape}
+      MYSQL_USER: ${DB_USERNAME:-neon}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-neon_dev_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_password}
+    ports:
+      - "3307:3306"
+    volumes:
+      - neon-escape-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  neon-escape-mysql-data:
